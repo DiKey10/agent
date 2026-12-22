@@ -7,6 +7,7 @@ liste linkow po kolei, bez klikania w przegladarce.
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -75,6 +76,21 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_telegram(_args: argparse.Namespace) -> int:
+    from app.telegram import TelegramError, run_bot
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    init_db()
+    try:
+        run_bot(get_settings())
+    except (TelegramError, ValueError) as exc:
+        print(f"Blad: {exc}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\nBot zatrzymany.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="rolki", description="Zamienia rolki kulinarne na przepisy po polsku."
@@ -97,6 +113,9 @@ def main() -> int:
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--reload", action="store_true")
     serve.set_defaults(func=cmd_serve)
+
+    telegram = subparsers.add_parser("telegram", help="Uruchom bota na Telegramie")
+    telegram.set_defaults(func=cmd_telegram)
 
     args = parser.parse_args()
     return args.func(args)

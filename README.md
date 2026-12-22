@@ -66,6 +66,30 @@ rolki add --file linki.txt      # cała lista po kolei, do nadrabiania zaległo�
 rolki list
 ```
 
+### Z Telegrama
+
+Wysyłasz botowi link do rolki (np. przez „Udostępnij” w Instagramie), a on
+odsyła gotowy przepis ze zdjęciem. Zapisane przepisy możesz też przeszukiwać:
+wiadomość „kurczak ryż” znajdzie wszystko, co ma w sobie oba słowa.
+
+1. Na Telegramie napisz do [@BotFather](https://t.me/BotFather) `/newbot`
+   i wklej otrzymany token do `.env` jako `TELEGRAM_BOT_TOKEN`.
+2. Uruchom bota:
+
+   ```bash
+   rolki telegram
+   ```
+
+3. Napisz do swojego bota `/start`. Odpowie Twoim numerem ID — wpisz go do
+   `.env` jako `TELEGRAM_ALLOWED_USERS` i uruchom bota ponownie.
+
+Bez kroku 3 bot nie przerobi żadnej rolki. To celowe: bota może znaleźć każdy,
+a za każdą rolkę płacisz Ty. Kilka osób wpisujesz po przecinku.
+
+Bot sam odpytuje Telegrama, więc nie potrzebuje publicznego adresu ani
+otwartych portów, ale działa tylko wtedy, gdy włączony jest komputer. Może
+chodzić równolegle z `rolki serve`; oba korzystają z tej samej bazy.
+
 ## Konfiguracja
 
 Wszystko w `.env` (opis każdej opcji w `.env.example`):
@@ -77,6 +101,8 @@ Wszystko w `.env` (opis każdej opcji w `.env.example`):
 | `RECIPES_TRANSCRIBER` | `local` | `none` wyłącza transkrypcję |
 | `RECIPES_WHISPER_MODEL` | `small` | `base` szybciej, `medium` dokładniej |
 | `RECIPES_FRAME_COUNT` | `6` | Ile klatek analizuje model; `0` wyłącza |
+| `TELEGRAM_BOT_TOKEN` | — | Token bota od @BotFather |
+| `TELEGRAM_ALLOWED_USERS` | — | Numery ID osób, które mogą używać bota |
 | `RECIPES_DATA_DIR` | `./data` | Baza, cache i pobrane pliki |
 
 ## Koszty
@@ -136,7 +162,8 @@ Struktura:
 app/
   main.py                 # FastAPI: widoki HTML + REST
   jobs.py                 # kolejka w tle (ThreadPoolExecutor)
-  cli.py                  # rolki add / list / serve
+  telegram.py             # bot na Telegramie
+  cli.py                  # rolki add / list / serve / telegram
   schemas.py              # kształt przepisu = schemat dla modelu
   models.py, db.py        # SQLite przez SQLAlchemy
   cache.py                # cache adresowany treścią
