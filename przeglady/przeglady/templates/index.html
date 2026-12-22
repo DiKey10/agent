@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Klienci{% endblock %}
+{% block content %}
+{% if imported %}
+<div class="notice{% if imported.errors %} warn{% endif %}" role="status">
+  Nowi klienci: {{ imported.added }}, zaktualizowani: {{ imported.updated }}.
+  {% if imported.errors %}
+  Pominięte wiersze: {{ imported.errors|length }}.
+  <ul>{% for e in imported.errors[:20] %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% if imported.errors|length > 20 %}Pokazuję pierwsze 20.{% endif %}
+  {% endif %}
+</div>
+{% endif %}
+
+{% if waiting %}
+<section class="send">
+  <div>
+    <h1>Do przypomnienia: {{ waiting|length }}</h1>
+    <p>{{ waiting[:3]|map(attribute="name")|join(", ") }}{% if waiting|length > 3 %} i inni{% endif %}</p>
+    <blockquote>{{ sample }}</blockquote>
+  </div>
+  <form method="post" action="/wyslij" {% if s.live %}onsubmit="return confirm('Wysłać {{ waiting|length }} wiadomości?')"{% endif %}>
+    <button class="primary">{{ "Wyślij przypomnienia" if s.live else "Przygotuj podgląd" }}</button>
+    {% if not s.live %}<small>Tryb podglądu: nic nie wychodzi do klientów.</small>{% endif %}
+  </form>
+</section>
+{% elif total %}
+<section class="send"><h1>Wszyscy, których termin się zbliża, są obsłużeni</h1></section>
+{% endif %}
+
+{% if total %}
+<nav class="filters" aria-label="Filtr klientów">
+  {% for key, label in [("", "Wszyscy"), ("overdue", "Po terminie"), ("soon", "W ciągu 30 dni"), ("booked", "Umówieni"), ("ok", "Na bieżąco"), ("muted", "Bez przypomnień")] %}
+  <a href="/?stan={{ key }}" {% if stan == key %}aria-current="true"{% endif %}>{{ label }} <b>{{ counts[key] if key else total }}</b></a>
+  {% endfor %}
+  <form method="get" action="/">
+    <input type="hidden" name="stan" value="{{ stan }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Szukaj klienta" aria-label="Szukaj klienta">
+  </form>
+</nav>
+
+<ul class="clients">
+  {% for c, state, label in rows %}
+  <li class="{{ state }}">
+    <div class="who"><strong>{{ c.name }}</strong><span>{{ c.address }}</span></div>
+    <div class="what"><span>{{ c.service }}</span><span>{{ c.phone|tel or c.email }}</span></div>
+    <div class="when"><strong>{{ c.due|data }}</strong><span class="state">{{ label }}</span></div>
+    <div class="acts">
+      <a class="btn" href="/t/{{ c.token }}" target="_blank" rel="noopener">{{ "Zmień wizytę" if state == "booked" else "Umów" }}</a>
+      <form method="post" action="/klient/{{ c.id }}/usun" onsubmit="return confirm('Usunąć klienta i całą jego historię?')">
+        <button class="quiet" aria-label="Usuń: {{ c.name }}">Usuń</button>
+      </form>
+    </div>
+  </li>
+  {% else %}
+  <li class="empty">Nikt nie pasuje do tego filtra.</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<section class="add">
+  <div>
+    <h2>{{ "Wgraj listę klientów" if not total else "Dograj klientów z pliku" }}</h2>
+    <p>Excel lub CSV. Powtórne wgranie aktualizuje dane i nie tworzy duplikatów. <a href="/szablon.xlsx">Pobierz szablon</a></p>
+    <form method="post" action="/import" enctype="multipart/form-data">
+      <input type="file" name="plik" accept=".xlsx,.csv" required aria-label="Plik z klientami">
+      <button>Wgraj plik</button>
+    </form>
+  </div>
+  <details {% if error %}open{% endif %}>
+    <summary>Dodaj jednego klienta</summary>
+    <form method="post" action="/klient" class="grid">
+      <label>Nazwa <input name="name" required></label>
+      <label>Telefon <input name="phone" type="tel"></label>
+      <label>E-mail <input name="email" type="email"></label>
+      <label>Adres <input name="address"></label>
+      <label>Przegląd <input name="service" required list="services"></label>
+      <datalist id="services"><option>Przegląd kominiarski<option>Przegląd instalacji gazowej<option>Serwis klimatyzacji</datalist>
+      <label>Ostatni przegląd <input name="last_done" type="date" max="{{ today }}" required></label>
+      <label>Co ile miesięcy <input name="interval_months" type="number" min="1" max="120" value="12" required></label>
+      <button>Zapisz klienta</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

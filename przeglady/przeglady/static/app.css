@@ -1,0 +1,90 @@
+:root {
+  --bg: #eef2f4; --card: #fff; --ink: #14242e; --soft: #546872; --line: #d5dfe4;
+  --main: #0b5c7a; --main-ink: #fff; --red: #b3261e; --amber: #8a5300; --green: #1d6b3f;
+  --tint: #e2eff4; color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1a20; --card: #18272f; --ink: #e8f0f3; --soft: #9fb3bd; --line: #2c404b;
+    --main: #6cc3e2; --main-ink: #06222e; --red: #ff9b92; --amber: #f3bd68; --green: #7fd6a2;
+    --tint: #1c3641;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+a { color: var(--main); }
+ul { list-style: none; margin: 0; padding: 0; }
+small { color: var(--soft); display: block; margin-top: 8px; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+
+.topbar { background: var(--card); border-bottom: 1px solid var(--line); padding: 0 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; }
+.brand { font-weight: 700; padding: 12px 0; }
+.topbar nav { display: flex; gap: 20px; }
+.topbar nav a { padding: 12px 0; color: var(--soft); text-decoration: none; border-bottom: 3px solid transparent; }
+.topbar nav a[aria-current] { color: var(--ink); border-color: var(--main); }
+
+button, .btn, input { font: inherit; min-height: 42px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 14px; }
+button, .btn { cursor: pointer; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+button:hover, .btn:hover { border-color: var(--main); }
+.primary { background: var(--main); color: var(--main-ink); border-color: var(--main); }
+.quiet { background: none; border-color: transparent; color: var(--soft); font-weight: 400; text-decoration: underline; }
+input { width: 100%; min-width: 0; }
+
+.notice { background: var(--tint); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; }
+.notice.bad { color: var(--red); background: var(--card); border: 1px solid; }
+.notice.warn { background: var(--card); border: 1px solid var(--amber); }
+.notice ul { margin-top: 8px; padding-left: 20px; list-style: disc; }
+
+.send { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: center; }
+.send > div { flex: 1 1 380px; min-width: 0; }
+.send h1:only-child { margin: 0; font-size: 1.2rem; }
+.send p { color: var(--soft); }
+blockquote { margin: 0; background: var(--tint); padding: 12px 14px; border-radius: 4px 14px 14px 14px; font-size: .94rem; overflow-wrap: anywhere; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+.filters a { padding: 7px 12px; border-radius: 99px; text-decoration: none; color: var(--ink); font-size: .94rem; }
+.filters a[aria-current] { background: var(--ink); color: var(--bg); }
+.filters b { font-variant-numeric: tabular-nums; margin-left: 2px; }
+.filters form { flex: 1 1 180px; }
+
+.clients { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 32px; }
+.clients li { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 14px 18px; align-items: center; }
+.clients li + li, .messages li + li { border-top: 1px solid var(--line); }
+.clients li > div:not(.acts, .hour) { display: flex; flex-direction: column; min-width: 0; }
+.who { flex: 2 1 220px; } .what { flex: 2 1 200px; } .when { flex: 1 1 150px; font-variant-numeric: tabular-nums; }
+.who span, .what span + *, .state { color: var(--soft); font-size: .92rem; }
+.acts { display: flex; align-items: center; justify-content: flex-end; margin-left: auto; flex: 0 0 230px; }
+.hour { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; width: 64px; }
+.overdue .state, .failed .state, .err { color: var(--red); font-weight: 600; }
+.soon .state { color: var(--amber); font-weight: 600; }
+.booked .state, .sent .state { color: var(--green); font-weight: 600; }
+.empty { color: var(--soft); }
+
+.add { display: grid; gap: 20px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.add form { display: flex; flex-wrap: wrap; gap: 8px; }
+.add form input:not([type=hidden]) { flex: 1 1 200px; }
+.add form.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; margin-top: 12px; align-items: end; }
+.add .blocked { align-items: center; margin-top: 8px; }
+label { font-size: .92rem; color: var(--soft); }
+summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+
+.messages { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.messages li { padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
+.messages li > div span { color: var(--soft); font-size: .92rem; }
+.messages blockquote, .messages .err { flex: 1 1 100%; margin: 0; }
+
+.visit main { max-width: 520px; }
+.visit .brand { color: var(--soft); padding: 0; margin-bottom: 4px; }
+.visit fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 14px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.visit legend { padding: 0; font-weight: 600; float: left; grid-column: 1 / -1; }
+.visit legend::first-letter { text-transform: uppercase; }
+.visit fieldset button { min-height: 48px; padding: 8px 4px; font-variant-numeric: tabular-nums; }
+.confirmed { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.confirmed p { color: var(--green); font-weight: 600; margin: 0; }
+.confirmed strong { font-size: 1.2rem; display: block; margin-bottom: 8px; }
+.confirmed button, .visit footer button { padding-left: 0; }
+.visit footer { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }

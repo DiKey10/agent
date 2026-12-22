@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Przeglądy{% endblock %} – {{ s.firma }}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">{{ s.firma }}</span>
+    <nav>
+      {% set path = request.url.path %}
+      <a href="/" {% if path not in ("/kalendarz", "/wiadomosci") %}aria-current="page"{% endif %}>Klienci</a>
+      <a href="/kalendarz" {% if path == "/kalendarz" %}aria-current="page"{% endif %}>Kalendarz</a>
+      <a href="/wiadomosci" {% if path == "/wiadomosci" %}aria-current="page"{% endif %}>Wiadomości</a>
+    </nav>
+  </header>
+  <main>
+    {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+    {% if error %}<p class="notice bad" role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

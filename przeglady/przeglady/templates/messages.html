@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Wiadomości{% endblock %}
+{% block content %}
+<h1>Wiadomości</h1>
+{% set labels = {"preview": "podgląd, niewysłana", "sent": "wysłana", "failed": "błąd", "sending": "w trakcie"} %}
+<ul class="messages">
+  {% for m in items %}
+  <li class="{{ m.status }}">
+    <div><strong>{{ m.client.name }}</strong> <span>{{ "SMS" if m.channel == "sms" else "e-mail" }} · {{ m.recipient|tel if m.channel == "sms" else m.recipient }} · {{ m.created_at.strftime("%d.%m.%Y, %H:%M") }}</span></div>
+    <span class="state">{{ labels[m.status] }}</span>
+    <blockquote>{{ m.body }}</blockquote>
+    {% if m.error %}<p class="err">{{ m.error }}</p>{% endif %}
+  </li>
+  {% else %}
+  <li class="empty">Nie ma jeszcze żadnych wiadomości.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

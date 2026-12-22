@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wybierz termin wizyty – {{ s.firma }}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="visit">
+  <main>
+    <p class="brand">{{ s.firma }}</p>
+    <h1>{{ client.service }}</h1>
+    {% if error %}<p class="notice bad" role="alert">{{ error }}</p>{% endif %}
+
+    {% if booking %}
+    <section class="confirmed">
+      <p>Twoja wizyta</p>
+      <strong>{{ booking.starts_at|dzien }}, godz.&nbsp;{{ booking.starts_at.strftime("%H:%M") }}</strong>
+      {% if booking.starts_at > moment %}
+      <form method="post" action="/t/{{ client.token }}/odwolaj" onsubmit="return confirm('Odwołać wizytę?')"><button class="quiet">Odwołaj wizytę</button></form>
+      {% endif %}
+    </section>
+    {% else %}
+    <p>Termin przeglądu {{ "minął" if client.due < moment.date() else "mija" }} <b>{{ client.due|data }}</b>. Wybierz dogodną godzinę.</p>
+    {% endif %}
+
+    {% if not booking or booking.starts_at > moment %}
+    {% if booking %}<details><summary>Zmień termin</summary>{% endif %}
+    <form method="post" action="/t/{{ client.token }}">
+      {% for day, slots in days.items() %}
+      <fieldset>
+        <legend>{{ day|dzien }}</legend>
+        {% for slot in slots %}<button name="slot" value="{{ slot.isoformat() }}" aria-label="{{ day|dzien }}, {{ slot.strftime('%H:%M') }}">{{ slot.strftime("%H:%M") }}</button>{% endfor %}
+      </fieldset>
+      {% else %}
+      <p class="notice warn">Nie ma wolnych godzin w najbliższych 30 dniach. Zadzwoń, znajdziemy termin.</p>
+      {% endfor %}
+    </form>
+    {% if booking %}</details>{% endif %}
+    {% endif %}
+
+    <footer>
+      {% if s.telefon %}<p>Wolisz zadzwonić? <a href="tel:{{ s.telefon|replace(' ', '') }}">{{ s.telefon }}</a></p>{% endif %}
+      <form method="post" action="/t/{{ client.token }}/przypomnienia">
+        {% if client.opted_out %}<p>Nie wysyłamy Ci już przypomnień.</p>{% endif %}
+        <button class="quiet">{{ "Włącz przypomnienia" if client.opted_out else "Nie przypominaj mi więcej" }}</button>
+      </form>
+    </footer>
+  </main>
+</body>
+</html>

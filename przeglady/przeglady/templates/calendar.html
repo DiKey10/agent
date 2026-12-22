@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Kalendarz{% endblock %}
+{% block content %}
+<h1>Umówione wizyty</h1>
+{% for day, bookings in days.items() %}
+<section class="day">
+  <h2>{{ day|dzien }}{% if day == today %} – dzisiaj{% elif day < today %} – do odhaczenia{% endif %}</h2>
+  <ul class="clients">
+    {% for b in bookings %}
+    <li class="booked">
+      <div class="hour">{{ b.starts_at.strftime("%H:%M") }}</div>
+      <div class="who"><strong>{{ b.client.name }}</strong><span>{{ b.client.address }}</span></div>
+      <div class="what"><span>{{ b.client.service }}</span>
+        {% if b.client.phone %}<a href="tel:+{{ b.client.phone }}">{{ b.client.phone|tel }}</a>{% else %}<span>{{ b.client.email }}</span>{% endif %}</div>
+      <div class="acts">
+        {% if day <= today %}<form method="post" action="/wizyta/{{ b.id }}/wykonana"><button class="primary">Wykonana</button></form>{% endif %}
+        <form method="post" action="/wizyta/{{ b.id }}/odwolana" onsubmit="return confirm('Odwołać tę wizytę?')"><button class="quiet">Odwołaj</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<p class="empty">Nie ma jeszcze wizyt. Pojawią się tutaj, gdy klient wybierze termin z linku w wiadomości.</p>
+{% endfor %}
+
+<section class="add">
+  <div>
+    <h2>Dni wolne</h2>
+    <p>Weekendy i święta są zablokowane automatycznie. Tu dodasz urlop albo dzień zajęty inną pracą.</p>
+    <form method="post" action="/blokada">
+      <input type="date" name="day" min="{{ today }}" required aria-label="Dzień do zablokowania">
+      <button>Zablokuj dzień</button>
+    </form>
+    {% for day in blocked %}
+    <form method="post" action="/blokada" class="blocked">
+      <input type="hidden" name="day" value="{{ day }}"><span>{{ day|dzien }}</span><button class="quiet">Odblokuj</button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
