@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "mcp__plugin_telegram_telegram__*",
+      "mcp__claude_ai_Google_Calendar__get_*",
+      "mcp__claude_ai_Google_Calendar__list_*",
+      "mcp__claude_ai_Google_Calendar__search_*",
+      "mcp__claude_ai_Google_Calendar__suggest_time",
+      "mcp__claude_ai_Google_Drive__get_*",
+      "mcp__claude_ai_Google_Drive__list_*",
+      "mcp__claude_ai_Google_Drive__read_*",
+      "mcp__claude_ai_Google_Drive__search_*",
+      "mcp__claude_ai_Metricool_Social_Media_Management__get*",
+      "mcp__claude_ai_TubeAlfred__youtube_*"
+    ]
+  }
+}

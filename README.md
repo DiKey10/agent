@@ -6,6 +6,9 @@ składnikami w gramach, krokami, makro i kadrami z filmu.
 Rolki, które nie są o gotowaniu, są automatycznie odrzucane, więc do bazy trafia
 tylko to, co da się ugotować.
 
+> Osobisty asystent na Telegramie z dostępem do konektorów claude.ai to osobna
+> rzecz: zobacz [`asystent/`](asystent/README.md).
+
 ## Jak to działa
 
 ```
